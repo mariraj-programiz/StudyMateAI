@@ -1,0 +1,9 @@
+
+google-genai
+python-dotenv
+flask
+ddgs
+requests
+beautifulsoup4
+mysql-connector-python
+mysql-connector-python>=9.0.0
