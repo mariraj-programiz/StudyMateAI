@@ -9,6 +9,7 @@ A study assistant built with Flask, MySQL and Gemini that answers from your own 
 - Voice input
 - Flowcharts and mind maps (Mermaid)
 - Web search, calculator, task manager and chat memory
+- User ID login, with separate chats, documents, tasks and memory for each user
 - Chat titles taken from the first question, grouped by date
 - Cyber Crimson dark theme with animations and a mobile layout
 
@@ -34,30 +35,35 @@ flowchart TD
 ```
 
 ## Setup
-1. Install Python and MySQL (for example with XAMPP), and create the database: `CREATE DATABASE studymate;`
+1. Install Python and MySQL (for example with XAMPP), and create the database: `CREATE DATABASE studymate_ai;`
 2. Create a `.env` file:
    ```
    GEMINI_API_KEY=your_key
    DB_HOST=localhost
    DB_USER=root
    DB_PASSWORD=your_password
-   DB_NAME=studymate
+   DB_NAME=studymate_ai
+   SECRET_KEY=a_long_random_text
+   SIGNUP_CODE=code_for_new_users
    ```
-3. Set up the chat, task and memory tables. Only `document_chunks` is created automatically.
+3. Create the chat (`conversations`, `messages`), `tasks` and `user_memories` tables if you do not have them.
 4. `python -m venv venv`, then `venv\Scripts\activate`
 5. `pip install -r requirements.txt`
-6. `python app.py` and open http://127.0.0.1:5000
+6. `python setup_db.py`
+7. `python app.py`, open http://127.0.0.1:5000 and create an account.
 
 ## Security
 Never commit your `.env` file or share your API key. The free Gemini tier may use your prompts and files to improve Google's products, so avoid private documents.
 
 ## Limitations
 - Scanned PDFs are not supported (no OCR).
-- Uploaded documents are shared across all chats.
+- A user's uploaded documents are available in all of that user's chats.
 - Similarity is computed in Python, which suits small collections.
-- There is no user login; run it locally.
+- Login has no rate limiting or password reset; it is meant to run locally.
 
 ## Viva questions
+**How are passwords stored?** As salted hashes, never as plain text.
+
 **What is RAG?** Retrieving relevant text first, then giving it to the model to answer from.
 
 **Why chunk the text?** So that only the relevant parts are sent to the model.
