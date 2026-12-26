@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyMate AI</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">S</div>
+            <h2>StudyMate AI</h2>
+        </div>
+
+        <button class="new-chat" onclick="newChat()">
+            <span>＋</span> New Chat
+        </button>
+
+        <div class="sidebar-section">
+            <p>RECENT CONVERSATIONS</p>
+            <div id="conversationList"></div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            AI Assistant Online
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <button type="button" id="menuButton" aria-label="Toggle sidebar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+
+            <div>
+                <h3>Personal Assistant</h3>
+                <p>Your intelligent workspace</p>
+            </div>
+
+            <div class="profile">AI</div>
+
+        </header>
+
+
+        <!-- CHAT AREA -->
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon"></div>
+
+                <h1>What are we studying today?</h1>
+
+                <p>How can I help you today?</p>
+
+                <div class="suggestions"><button type="button" data-prompt="According to my document, what is "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/></svg><b>Ask your documents</b><span>Answers with file and page</span></button><button type="button" data-prompt="Read this link and explain: "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg><b>Read a link</b><span>Question any web page</span></button><button type="button" data-prompt="Make exam notes from "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg><b>Exam notes</b><span>Key points and questions</span></button><button type="button" data-prompt="Draw a flowchart of "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/></svg><b>Draw a diagram</b><span>Flowcharts and mind maps</span></button></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INPUT AREA -->
+        <footer class="input-area">
+
+            <div class="input-box">
+
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+                <button type="button" title="Add a document"
+                        onclick="document.getElementById('fileInput').click()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-9 9a6 6 0 01-8-8l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8"/></svg></button>
+                <button type="button" id="micButton"  title="Record voice"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Message StudyMate AI..."
+                    autocomplete="off"
+                >
+
+                <button id="sendButton" onclick="sendMessage()">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+
+            </div>
+
+            <p id="uploadStatus"></p>
+
+            <p>
+                StudyMate AI can make mistakes.
+                Verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

@@ -66,7 +66,20 @@ async function loadConversations() {
 
         list.innerHTML = "";
 
+        let lastGroup = "";
+
         conversations.forEach(conversation => {
+            // Server times are labelled GMT but are local, so read them as UTC.
+            const made = new Date(conversation.created_at);
+            const today = new Date();
+            const group = made.getUTCDate() === today.getDate() &&
+                made.getUTCMonth() === today.getMonth() &&
+                made.getUTCFullYear() === today.getFullYear() ? "Today" : "Earlier";
+            if (group !== lastGroup) {
+                const label = document.createElement("p");
+                label.textContent = lastGroup = group;
+                list.appendChild(label);
+            }
 
             const item = document.createElement("div");
 
@@ -138,7 +151,7 @@ async function newChat() {
         icon.textContent = "✦";
 
         const heading = document.createElement("h1");
-        heading.textContent = "Welcome to StudyMate AI";
+        heading.textContent = "What are we studying today?";
 
         const description = document.createElement("p");
         description.textContent = "How can I help you today?";
@@ -189,7 +202,7 @@ async function openConversation(id) {
             welcome.className = "welcome";
 
             const heading = document.createElement("h1");
-            heading.textContent = "Welcome to StudyMate AI";
+            heading.textContent = "What are we studying today?";
 
             welcome.appendChild(heading);
 
@@ -247,7 +260,7 @@ async function deleteConversation(id) {
             welcome.className = "welcome";
 
             const heading = document.createElement("h1");
-            heading.textContent = "Welcome to StudyMate AI";
+            heading.textContent = "What are we studying today?";
 
             welcome.appendChild(heading);
 
@@ -436,7 +449,7 @@ micButton.addEventListener("click", async () => {
     recorder.onstop = async () => {
         clearTimeout(limit);
         stream.getTracks().forEach((track) => track.stop());
-        micButton.textContent = "🎤";
+        micButton.classList.remove("recording");
         status.textContent = "Transcribing...";
         try {
             const form = new FormData();
@@ -452,14 +465,14 @@ micButton.addEventListener("click", async () => {
     recorder.start();
     const active = recorder;
     const limit = setTimeout(() => active.state === "recording" && active.stop(), 120000);
-    micButton.textContent = "⏹";
-    status.textContent = "Recording... click ⏹ to stop.";
+    micButton.classList.add("recording");
+    status.textContent = "Recording... click the mic again to stop.";
 });
 
 
 // Diagrams: draw ```mermaid blocks found in AI messages
 if (window.mermaid) {
-    mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "dark" });
     let diagramCount = 0;
 
     async function drawDiagrams(box) {
@@ -493,3 +506,27 @@ if (window.mermaid) {
         chatArea.querySelectorAll(".ai-message .message-content").forEach(drawDiagrams);
     }).observe(chatArea, { childList: true, subtree: true });
 }
+
+
+// Interface: feature cards, typing animation, sidebar toggle
+const cardTemplate = document.querySelector(".suggestions").cloneNode(true);
+
+chatArea.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-prompt]");
+    if (!card) return;
+    messageInput.value = card.dataset.prompt;
+    messageInput.focus();
+});
+
+new MutationObserver(() => {
+    const welcome = chatArea.querySelector(".welcome");
+    if (welcome && chatArea.querySelector(".message")) welcome.remove();
+    else if (welcome && !welcome.querySelector(".suggestions")) {
+        welcome.appendChild(cardTemplate.cloneNode(true));
+    }
+    chatArea.querySelectorAll(".ai-message .message-content").forEach((box) =>
+        box.classList.toggle("typing", box.textContent === "Thinking..."));
+}).observe(chatArea, { childList: true, subtree: true });
+
+document.getElementById("menuButton").addEventListener("click", () =>
+    document.querySelector(".app-container").classList.toggle("toggled"));
