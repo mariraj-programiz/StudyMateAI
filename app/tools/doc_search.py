@@ -10,6 +10,7 @@ from google import genai
 from google.genai import types
 from pypdf import PdfReader
 
+from app.auth import current_user
 from app.database import get_db_connection
 
 load_dotenv()
@@ -92,11 +93,12 @@ def add_document(filename, data):
     connection, cursor = _connect()
     try:
         # Re-uploading a file replaces its old chunks.
-        cursor.execute("DELETE FROM document_chunks WHERE filename = %s", (filename,))
+        cursor.execute("DELETE FROM document_chunks WHERE filename = %s AND user_id = %s",
+                       (filename, current_user()))
         cursor.executemany(
-            "INSERT INTO document_chunks (filename, page, content, embedding) "
-            "VALUES (%s, %s, %s, %s)",
-            [(filename, page, text, json.dumps(v))
+            "INSERT INTO document_chunks (filename, page, content, embedding, user_id) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            [(filename, page, text, json.dumps(v), current_user())
              for (page, text), v in zip(chunks, vectors)],
         )
         connection.commit()
@@ -122,7 +124,8 @@ def search_documents(query: str) -> str:
         connection, cursor = _connect()
         try:
             cursor.execute(
-                "SELECT filename, page, content, embedding FROM document_chunks")
+                "SELECT filename, page, content, embedding FROM document_chunks "
+                "WHERE user_id = %s", (current_user(),))
             rows = cursor.fetchall()
         finally:
             cursor.close()

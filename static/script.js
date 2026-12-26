@@ -530,3 +530,11 @@ new MutationObserver(() => {
 
 document.getElementById("menuButton").addEventListener("click", () =>
     document.querySelector(".app-container").classList.toggle("toggled"));
+
+// Return to the login page when the session has ended
+const plainFetch = window.fetch;
+window.fetch = async (...args) => {
+    const response = await plainFetch(...args);
+    if (response.status === 401) location.href = "/login";
+    return response;
+};

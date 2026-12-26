@@ -4,6 +4,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
+from app.auth import current_user
 from app.tools.doc_search import OVERLAP, _connect
 from app.tools.web_reader import fetch_text
 
@@ -46,7 +47,8 @@ def summarize_text(text, style):
 def load_document(name):
     connection, cursor = _connect()
     try:
-        cursor.execute("SELECT DISTINCT filename FROM document_chunks")
+        cursor.execute("SELECT DISTINCT filename FROM document_chunks "
+                       "WHERE user_id = %s", (current_user(),))
         files = [row[0] for row in cursor.fetchall()]
         matches = [f for f in files if f.lower() == name.lower()] or \
                   [f for f in files if name.lower() in f.lower()]
@@ -54,7 +56,8 @@ def load_document(name):
             raise ValueError("Which file? Uploaded files: "
                              + (", ".join(files) or "none"))
         cursor.execute("SELECT page, content FROM document_chunks "
-                       "WHERE filename = %s ORDER BY id", (matches[0],))
+                       "WHERE filename = %s AND user_id = %s ORDER BY id",
+                       (matches[0], current_user()))
         text, last_page = "", object()
         for page, content in cursor.fetchall():
             # Chunks of one page overlap, so skip the repeated start.

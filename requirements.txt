@@ -9,3 +9,5 @@ mysql-connector-python
 mysql-connector-python>=9.0.0
 pypdf
 python-docx
+
+gunicorn

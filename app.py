@@ -1,4 +1,7 @@
 
+import os
+
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, jsonify
 
 from app.agents.assistant import (
@@ -18,7 +21,15 @@ from app.memory.chat_memory import (
     delete_conversation
 )
 
+load_dotenv()
+
+from app.auth import auth
+
 app = Flask(__name__)
+app.secret_key = os.environ["SECRET_KEY"]
+app.config.update(SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE") == "1")
+app.register_blueprint(auth)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB uploads
 
 
@@ -137,7 +148,7 @@ def chat():
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
+        host=os.getenv("HOST", "127.0.0.1"),
         port=5000,
-        debug=True
+        debug=False
     )

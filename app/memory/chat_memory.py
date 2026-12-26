@@ -2,6 +2,9 @@
 from app.memory.database import get_connection
 
 
+from app.auth import current_user
+
+
 def create_conversation(title="New Chat"):
     connection = get_connection()
 
@@ -12,8 +15,8 @@ def create_conversation(title="New Chat"):
 
     try:
         cursor.execute(
-            "INSERT INTO conversations (title) VALUES (%s)",
-            (title,)
+            "INSERT INTO conversations (title, user_id) VALUES (%s, %s)",
+            (title, current_user())
         )
 
         connection.commit()
@@ -118,8 +121,10 @@ def get_conversations():
                 SELECT MIN(id) FROM messages
                 WHERE conversation_id = c.id AND role = 'user'
             )
+            WHERE c.user_id = %s
             ORDER BY c.id DESC
-            """
+            """,
+            (current_user(),)
         )
 
         conversations = cursor.fetchall()

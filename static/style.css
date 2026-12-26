@@ -66,3 +66,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .toggled .sidebar{display:flex}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.login{width:min(360px,92vw);margin:10vh auto;display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:20px;background:var(--side);border:1px solid var(--line)}
+.login input,.login button{min-height:46px;padding:0 14px;border-radius:12px;font-size:16px}
+.login input{background:var(--up);border:1px solid var(--line)}
+.login p{color:var(--rose)}

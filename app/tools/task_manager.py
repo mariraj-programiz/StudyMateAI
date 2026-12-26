@@ -2,6 +2,9 @@
 from app.memory.database import get_connection
 
 
+from app.auth import current_user
+
+
 def task_manager(action: str, task: str = "") -> str:
 
     connection = get_connection()
@@ -19,8 +22,8 @@ def task_manager(action: str, task: str = "") -> str:
                 return "Please provide a task name."
 
             cursor.execute(
-                "INSERT INTO tasks (task) VALUES (%s)",
-                (task,)
+                "INSERT INTO tasks (task, user_id) VALUES (%s, %s)",
+                (task, current_user())
             )
 
             connection.commit()
@@ -29,7 +32,8 @@ def task_manager(action: str, task: str = "") -> str:
         elif action == "list":
 
             cursor.execute(
-                "SELECT id, task, completed FROM tasks"
+                "SELECT id, task, completed FROM tasks WHERE user_id = %s",
+                (current_user(),)
             )
 
             records = cursor.fetchall()
@@ -51,8 +55,8 @@ def task_manager(action: str, task: str = "") -> str:
         elif action == "complete":
 
             cursor.execute(
-                "UPDATE tasks SET completed = TRUE WHERE task = %s",
-                (task,)
+                "UPDATE tasks SET completed = TRUE WHERE task = %s AND user_id = %s",
+                (task, current_user())
             )
 
             connection.commit()
@@ -65,8 +69,8 @@ def task_manager(action: str, task: str = "") -> str:
         elif action == "delete":
 
             cursor.execute(
-                "DELETE FROM tasks WHERE task = %s",
-                (task,)
+                "DELETE FROM tasks WHERE task = %s AND user_id = %s",
+                (task, current_user())
             )
 
             connection.commit()

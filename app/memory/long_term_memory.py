@@ -2,6 +2,9 @@
 from app.memory.database import get_connection
 
 
+from app.auth import current_user
+
+
 def save_memory(memory_key, memory_value):
     connection = get_connection()
 
@@ -12,11 +15,11 @@ def save_memory(memory_key, memory_value):
 
     try:
         cursor.execute("""
-            INSERT INTO user_memories (memory_key, memory_value)
-            VALUES (%s, %s)
+            INSERT INTO user_memories (memory_key, memory_value, user_id)
+            VALUES (%s, %s, %s)
             ON DUPLICATE KEY UPDATE
             memory_value = VALUES(memory_value)
-        """, (memory_key, memory_value))
+        """, (memory_key, memory_value, current_user()))
 
         connection.commit()
         return True
@@ -43,10 +46,10 @@ def get_memory(memory_key):
         cursor.execute("""
             SELECT memory_value
             FROM user_memories
-            WHERE memory_key = %s
+            WHERE memory_key = %s AND user_id = %s
             ORDER BY id DESC
             LIMIT 1
-        """, (memory_key,))
+        """, (memory_key, current_user()))
 
         result = cursor.fetchone()
         return result[0] if result else None
@@ -72,8 +75,9 @@ def get_all_memories():
         cursor.execute("""
             SELECT memory_key, memory_value
             FROM user_memories
+            WHERE user_id = %s
             ORDER BY id DESC
-        """)
+        """, (current_user(),))
 
         return cursor.fetchall()
 
