@@ -91,6 +91,16 @@ def get_messages(conversation_id):
         connection.close()
 
 
+def make_title(message, limit=40):
+    """Short heading made from the first question."""
+    text = " ".join(message.split())
+
+    if len(text) <= limit:
+        return text
+
+    return text[:limit].rsplit(" ", 1)[0] + "..."
+
+
 def get_conversations():
     connection = get_connection()
 
@@ -102,13 +112,25 @@ def get_conversations():
     try:
         cursor.execute(
             """
-            SELECT id, title, created_at
-            FROM conversations
-            ORDER BY id DESC
+            SELECT c.id, c.title, c.created_at, m.message AS first_message
+            FROM conversations c
+            JOIN messages m ON m.id = (
+                SELECT MIN(id) FROM messages
+                WHERE conversation_id = c.id AND role = 'user'
+            )
+            ORDER BY c.id DESC
             """
         )
 
-        return cursor.fetchall()
+        conversations = cursor.fetchall()
+
+        for conversation in conversations:
+            first = conversation.pop("first_message")
+
+            if conversation["title"] == "New Chat":
+                conversation["title"] = make_title(first)
+
+        return conversations
 
     except Exception as error:
         print("Get conversations error:", error)
