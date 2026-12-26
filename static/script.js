@@ -393,3 +393,65 @@ document.getElementById("fileInput").addEventListener("change", async (event) =>
     }
     input.value = "";
 });
+
+
+// Voice input: record, convert to WAV, transcribe
+const micButton = document.getElementById("micButton");
+let recorder = null;
+
+async function toWav(blob) {
+    const context = new AudioContext({ sampleRate: 16000 });
+    const audio = await context.decodeAudioData(await blob.arrayBuffer());
+    await context.close();
+    const samples = audio.getChannelData(0);
+    const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    text(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true);
+    text(8, "WAVEfmt "); view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, 16000, true); view.setUint32(28, 32000, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    text(36, "data"); view.setUint32(40, samples.length * 2, true);
+    samples.forEach((s, i) =>
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+    return new Blob([view], { type: "audio/wav" });
+}
+
+micButton.addEventListener("click", async () => {
+    const status = document.getElementById("uploadStatus");
+    if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        return;
+    }
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+        status.textContent = "Allow microphone access to use voice input.";
+        return;
+    }
+    const parts = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (event) => parts.push(event.data);
+    recorder.onstop = async () => {
+        clearTimeout(limit);
+        stream.getTracks().forEach((track) => track.stop());
+        micButton.textContent = "🎤";
+        status.textContent = "Transcribing...";
+        try {
+            const form = new FormData();
+            form.append("audio", await toWav(new Blob(parts)), "voice.wav");
+            const response = await fetch("/transcribe", { method: "POST", body: form });
+            const data = await response.json();
+            if (data.text) document.getElementById("message").value = data.text;
+            status.textContent = data.error || (data.text ? "" : "No speech heard.");
+        } catch (error) {
+            status.textContent = "Voice input failed.";
+        }
+    };
+    recorder.start();
+    const active = recorder;
+    const limit = setTimeout(() => active.state === "recording" && active.stop(), 120000);
+    micButton.textContent = "⏹";
+    status.textContent = "Recording... click ⏹ to stop.";
+});

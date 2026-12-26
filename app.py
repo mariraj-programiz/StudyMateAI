@@ -8,6 +8,8 @@ from app.agents.assistant import (
 
 from app.tools.doc_search import add_document
 
+from app.tools.transcriber import transcribe
+
 from app.memory.chat_memory import (
     create_conversation,
     save_message,
@@ -85,6 +87,20 @@ def upload():
         return jsonify({"error": "Could not process the file"}), 500
 
     return jsonify({"message": f"{file.filename} added ({count} chunks)"})
+
+
+@app.route("/transcribe", methods=["POST"])
+def transcribe_audio():
+    audio = request.files.get("audio")
+
+    if not audio:
+        return jsonify({"error": "No audio received"}), 400
+
+    try:
+        return jsonify({"text": transcribe(audio.read())})
+    except Exception as error:
+        print("Transcription error:", error)
+        return jsonify({"error": "Could not understand the audio"}), 500
 
 
 @app.route("/chat", methods=["POST"])
