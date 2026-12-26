@@ -1,98 +1,73 @@
-
-
-\# StudyMate AI
-
-
-
-StudyMate AI is a personal AI assistant designed to help users
-
-manage everyday tasks and access useful information.
-
-
-
-\## Features
-
-
-
-\- AI-powered conversations using Google Gemini
-
-\- Conversation history
-
-\- Long-term memory using MySQL
-
-\- Automatic memory extraction
-
-\- Calculator
-
-\- Task manager
-
-\- Web search
-
-\- Web-based user interface
-
-
-
-\## Technologies Used
-
-
-
-\- Python
-
-\- Flask
-
-\- Google Gemini API
-
-\- MySQL
-
-\- HTML
-
-\- CSS
-
-\- JavaScript
-
-\- XAMPP
-
-
-
-\## Installation
-
-
-
-1\. Clone this repository.
-
-2\. Create a Python virtual environment.
-
-3\. Install dependencies:
-
-
-
-&#x20;  pip install -r requirements.txt
-
-
-
-4\. Create a `.env` file:
-
-
-
-&#x20;  GEMINI\_API\_KEY=your\_api\_key\_here
-
-
-
-5\. Configure your MySQL database.
-
-6\. Run the application:
-
-
-
-&#x20;  python app.py
-
-
-
-\## Security
-
-
-
-Never share your API key or database credentials.
-
-
-
+# StudyMate AI
+
+A study assistant built with Flask, MySQL and Gemini that answers from your own documents using RAG.
+
+## Features
+- Ask questions about PDF, DOCX and TXT files, with sources
+- Read and question web pages
+- Short, detailed or exam-note summaries
+- Voice input
+- Flowcharts and mind maps (Mermaid)
+- Web search, calculator, task manager and chat memory
+- Chat titles taken from the first question, grouped by date
+- Cyber Crimson dark theme with animations and a mobile layout
+
+## Tech stack
+Python, Flask, MySQL, Gemini API, HTML, CSS, JavaScript and Mermaid.
+
+## How to use
+| Task | Try this |
+| --- | --- |
+| Ask a document | Attach a file, then "According to my document, what is normalization?" |
+| Read a link | "Read <link> and explain it" |
+| Summarize | "Make exam notes from unit1.pdf" |
+| Diagram | "Draw a flowchart of how RAG works" |
+| Voice | Click the mic, speak, then click it again |
+
+## How RAG works here
+```mermaid
+flowchart TD
+    A["Upload file"] --> B["Extract text"] --> C["Split into chunks"]
+    C --> D["Create embeddings"] --> E[("MySQL")]
+    F["Question"] --> G["Embed question"] --> H["Cosine similarity search"]
+    E --> H --> I["Top 5 chunks"] --> J["Gemini answers with source"]
+```
+
+## Setup
+1. Install Python and MySQL (for example with XAMPP), and create the database: `CREATE DATABASE studymate;`
+2. Create a `.env` file:
+   ```
+   GEMINI_API_KEY=your_key
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=your_password
+   DB_NAME=studymate
+   ```
+3. Set up the chat, task and memory tables. Only `document_chunks` is created automatically.
+4. `python -m venv venv`, then `venv\Scripts\activate`
+5. `pip install -r requirements.txt`
+6. `python app.py` and open http://127.0.0.1:5000
+
+## Security
+Never commit your `.env` file or share your API key. The free Gemini tier may use your prompts and files to improve Google's products, so avoid private documents.
+
+## Limitations
+- Scanned PDFs are not supported (no OCR).
+- Uploaded documents are shared across all chats.
+- Similarity is computed in Python, which suits small collections.
+- There is no user login; run it locally.
+
+## Viva questions
+**What is RAG?** Retrieving relevant text first, then giving it to the model to answer from.
+
+**Why chunk the text?** So that only the relevant parts are sent to the model.
+
+**Why overlap chunks?** So meaning is not lost at chunk boundaries. Chunks are 1200 characters with 200 overlap.
+
+**What is an embedding?** A list of numbers representing meaning. This project uses `gemini-embedding-2` with 768 dimensions.
+
+**What is cosine similarity?** A measure of how closely two vectors point in the same direction.
+
+**RAG vs fine-tuning?** RAG supplies information at question time; fine-tuning changes the model's weights.
+
+**Why do summaries not use top-5 retrieval?** A summary must cover the whole document.
