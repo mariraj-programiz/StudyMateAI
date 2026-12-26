@@ -455,3 +455,41 @@ micButton.addEventListener("click", async () => {
     micButton.textContent = "⏹";
     status.textContent = "Recording... click ⏹ to stop.";
 });
+
+
+// Diagrams: draw ```mermaid blocks found in AI messages
+if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+    let diagramCount = 0;
+
+    async function drawDiagrams(box) {
+        const parts = box.textContent.split(/```mermaid\s*([\s\S]*?)```/);
+        if (parts.length < 2) return;
+
+        // Odd positions are diagram code, even positions are normal text.
+        const nodes = parts.map((part, i) => {
+            if (i % 2 === 0) return document.createTextNode(part);
+            const holder = document.createElement("div");
+            holder.style.cssText = "white-space:pre-wrap;overflow-x:auto";
+            holder.textContent = part;
+            return holder;
+        });
+        box.replaceChildren(...nodes);
+
+        for (let i = 1; i < nodes.length; i += 2) {
+            const id = `diagram${++diagramCount}`;
+            try {
+                const { svg } = await mermaid.render(id, parts[i]);
+                nodes[i].style.whiteSpace = "normal";
+                nodes[i].innerHTML = svg;
+            } catch (error) {
+                document.getElementById("d" + id)?.remove(); // keep the code as text
+            }
+        }
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    new MutationObserver(() => {
+        chatArea.querySelectorAll(".ai-message .message-content").forEach(drawDiagrams);
+    }).observe(chatArea, { childList: true, subtree: true });
+}
