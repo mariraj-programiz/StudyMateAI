@@ -6,6 +6,8 @@ from app.agents.assistant import (
     clear_chat_session
 )
 
+from app.tools.doc_search import add_document
+
 from app.memory.chat_memory import (
     create_conversation,
     save_message,
@@ -15,6 +17,7 @@ from app.memory.chat_memory import (
 )
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB uploads
 
 
 @app.route("/")
@@ -64,6 +67,24 @@ def remove_conversation(conversation_id):
         return jsonify({"message": "Conversation deleted"})
 
     return jsonify({"error": "Conversation not found"}), 404
+
+
+@app.route("/upload", methods=["POST"])
+def upload():
+    file = request.files.get("file")
+
+    if not file or not file.filename:
+        return jsonify({"error": "No file selected"}), 400
+
+    try:
+        count = add_document(file.filename[-255:], file.read())
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        print("Upload error:", error)
+        return jsonify({"error": "Could not process the file"}), 500
+
+    return jsonify({"message": f"{file.filename} added ({count} chunks)"})
 
 
 @app.route("/chat", methods=["POST"])

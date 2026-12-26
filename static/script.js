@@ -372,3 +372,24 @@ document.addEventListener("DOMContentLoaded", async function() {
     await newChat();
 
 });
+
+
+// Document upload (RAG)
+document.getElementById("fileInput").addEventListener("change", async (event) => {
+    const input = event.target;
+    const status = document.getElementById("uploadStatus");
+    if (!input.files.length) return;
+
+    const form = new FormData();
+    form.append("file", input.files[0]);
+    status.textContent = "Reading document...";
+
+    try {
+        const response = await fetch("/upload", { method: "POST", body: form });
+        const data = await response.json();
+        status.textContent = data.message || data.error;
+    } catch (error) {
+        status.textContent = "Upload failed. Files must be under 10 MB.";
+    }
+    input.value = "";
+});

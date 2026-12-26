@@ -93,6 +93,10 @@
 
             <div class="input-box">
 
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+                <button type="button" title="Add a document"
+                        onclick="document.getElementById('fileInput').click()">📎</button>
+
                 <input
                     type="text"
                     id="message"
@@ -105,6 +109,8 @@
                 </button>
 
             </div>
+
+            <p id="uploadStatus"></p>
 
             <p>
                 StudyMate AI can make mistakes.
